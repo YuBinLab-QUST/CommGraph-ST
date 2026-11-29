@@ -1,0 +1,4 @@
+# Optional Python comparison methods.
+squidpy==1.6.5
+commot==0.0.3
+spatialdm==0.3.1

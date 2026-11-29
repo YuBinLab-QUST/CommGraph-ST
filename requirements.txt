@@ -1,0 +1,19 @@
+# Core scientific Python dependencies.
+# Install the matching PyTorch/PyG stack separately.
+# Geneformer must be installed from its verified source.
+transformers==4.56.0
+datasets==4.4.1
+accelerate==1.11.0
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+scanpy==1.11.5
+anndata==0.11.4
+scikit-learn==1.7.2
+statsmodels==0.14.5
+matplotlib==3.10.7
+igraph==1.0.0
+leidenalg==0.11.0
+h5py==3.15.1
+networkx==3.4.2
+tqdm==4.67.1

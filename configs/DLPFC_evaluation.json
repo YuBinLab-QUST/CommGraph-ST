@@ -1,0 +1,22 @@
+{
+  "dataset": "DLPFC_151507",
+  "unsupervised_best_alpha": 0.4,
+  "formal_alpha": 0.9,
+  "reference_label_key": "sce.layer_guess",
+  "alpha_search_cluster_key": "leiden",
+  "final_cluster_key": "gnn_cluster",
+  "reference_layers": [
+    "Layer1",
+    "Layer2",
+    "Layer3",
+    "Layer4",
+    "Layer5",
+    "Layer6",
+    "WM"
+  ],
+  "n_total_spots": 4226,
+  "n_valid_reference_labels": 4221,
+  "alpha_layer_metric": "layer_macro_purity",
+  "final_domain_metric": "cluster_macro_purity",
+  "alpha_selection": "reference_label_diagnostics"
+}

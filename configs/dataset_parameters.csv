@@ -1,0 +1,8 @@
+dataset,formal_alpha,n_clusters,graph_learning_variant
+Visium_Human_Breast_Cancer,0.8,13,standard
+DLPFC_151507,0.9,13,label_evaluation
+NYU_PDAC1_Vis,0.3,9,standard
+GSE211956_P5,0.7,11,standard
+V1_Human_Lymph_Node,0.7,12,standard
+CosMx_NSCLC_TMA2,0.7,8,sparse
+CRC_Visium,0.5,11,standard

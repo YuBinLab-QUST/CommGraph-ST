@@ -1,6 +1,6 @@
 # Data preparation
 
-This directory contains data documentation. The selected raw input bundles are prepared for distribution as GitHub Release assets so that large data files do not need to be committed to the source-code history. They should be uploaded as release assets when the data release is created.
+The seven selected raw sample bundles are available in [datasets-v1.0](https://github.com/YuBinLab-QUST/CommGraph-ST/releases/tag/datasets-v1.0).
 
 ## Public spatial transcriptomics datasets
 
@@ -36,50 +36,32 @@ The CosMx bundle corresponds to TMA2 lung adenocarcinoma sample GSM9046089. It d
 
 ## Download and extraction
 
-Download the seven ZIP files from the Releases section of this repository after the data release has been published. Extract each archive into its corresponding directory under `data/`.
-
-Suggested local organization:
-
-```text
-data/
-├── Visium_Human_Breast_Cancer/
-├── CRC_Visium/
-├── V1_Human_Lymph_Node/
-├── DLPFC_151507/
-├── NYU_PDAC1_Vis/
-├── GSE211956_P5/
-├── CosMx_NSCLC_TMA2/
-└── references/
-```
-
-Example extraction commands, run from the repository root:
+Download the desired ZIP files and both metadata assets from [datasets-v1.0](https://github.com/YuBinLab-QUST/CommGraph-ST/releases/tag/datasets-v1.0) into `downloads/datasets-v1.0/`.
 
 ```bash
-mkdir -p data/Visium_Human_Breast_Cancer
-unzip Breast_cancer.zip -d data/Visium_Human_Breast_Cancer
-
-mkdir -p data/CRC_Visium
-unzip CRC_Visium.zip -d data/CRC_Visium
-
-mkdir -p data/V1_Human_Lymph_Node
-unzip Human_lymph_node.zip -d data/V1_Human_Lymph_Node
-
-mkdir -p data/DLPFC_151507
-unzip DLPFC_151507.zip -d data/DLPFC_151507
-
-mkdir -p data/NYU_PDAC1_Vis
-unzip PDAC1.zip -d data/NYU_PDAC1_Vis
-
-mkdir -p data/GSE211956_P5
-unzip HGSOC_P5.zip -d data/GSE211956_P5
-
-mkdir -p data/CosMx_NSCLC_TMA2
-unzip CosMx_NSCLC_TMA2.zip -d data/CosMx_NSCLC_TMA2
+mkdir -p downloads/datasets-v1.0
+RELEASE_ASSETS=https://github.com/YuBinLab-QUST/CommGraph-ST/releases/download/datasets-v1.0
+for file in Breast_cancer.zip SHA256SUMS.txt dataset_manifest.csv; do
+  curl --fail --location --output "downloads/datasets-v1.0/$file" "$RELEASE_ASSETS/$file" || exit 1
+done
+python scripts/reproducibility/extract_release.py --archive-dir downloads/datasets-v1.0 --archive Breast_cancer.zip --output-dir data
 ```
 
-Some ZIP bundles contain a nested spatial `.tar.gz` or `.zip` archive. Extract that nested archive when the corresponding preprocessing script requires the individual spatial files. Keep the original downloaded ZIP files unchanged. Compressed CosMx `.csv.gz` files can remain compressed when the selected reader supports gzip input.
+The example downloads and extracts the breast cancer bundle. Substitute another archive name or repeat `--archive` to select several downloaded bundles. Add `--verify-only` to check archives without extraction. The script checks both archive and member SHA256 values. Each ZIP already carries its sample directory. These are the actual paths relative to the repository root.
 
-The directories above are suggested locations. Actual input paths are supplied through command-line arguments or dataset-specific configuration files.
+| Sample | Matrix or tables | Space metadata |
+| --- | --- | --- |
+| Breast | `data/Breast_cancer/Visium_Human_Breast_Cancer_filtered_feature_bc_matrix.h5` | `data/Breast_cancer/Visium_Human_Breast_Cancer_spatial.tar.gz` |
+| CRC | `data/CRC_Visium/Parent_Visium_Human_ColorectalCancer_filtered_feature_bc_matrix.h5` | `data/CRC_Visium/Parent_Visium_Human_ColorectalCancer_spatial.tar.gz` |
+| Lymph node | `data/Human_lymph_node/filtered_feature_bc_matrix.h5` | `data/Human_lymph_node/V1_Human_Lymph_Node_spatial.tar.gz` |
+| DLPFC | `data/DLPFC_151507/151507.h5ad` | `obsm["spatial"]` and `obs["sce.layer_guess"]` inside H5AD |
+| PDAC1 | `data/PDAC1/GSM6177618_NYU_PDAC1_Vis_processed_filtered_feature_bc_matrix.h5` | `data/PDAC1/GSM6177618_NYU_PDAC1_Vis_processed_spatial_tissue_positions_list.csv.gz` |
+| HGSOC P5 | `data/HGSOC_P5/GSM6506114_SP5_{matrix.mtx,features.tsv,barcodes.tsv}.gz` | `data/HGSOC_P5/GSM6506114_SP5_spatial.zip` |
+| CosMx TMA2 | `data/CosMx_NSCLC_TMA2/GSM9046089_Lung_Adenocarcinoma_TMA2_CosMx_*_file.csv.gz` | Use expression and metadata joined by `(fov, cell_ID)` and global pixel coordinates |
+
+For the three Visium tarballs, extract the inner archive under its existing sample directory. For PDAC1 decompress only the positions CSV as shown in the example. The two sample-specific converters read the HGSOC and CosMx compressed inputs directly. Keep the original archives for checksum verification.
+
+The precomputed H5AD pairs and historical CosMx selection recipe are candidate materials awaiting redistribution clearance. The current Release contains the raw data bundles. Generate a matching graph and quantitative-expression H5AD pair locally using the [raw-data workflow](../examples/README.md#route-b-release-inputs) and the relevant dataset-specific steps. To regenerate the historical CosMx inputs, first obtain the documented mapping and row-order recipe from the project authors, subject to clearance.
 
 ## Input requirements
 
@@ -115,8 +97,8 @@ The historical reference file is named `lr_pairs_human.csv`. It contains 1938 da
 1a079f8a6092beaa85eba2a8c2b6fab8a3c474a9fae0c989137e51691ea188c5
 ```
 
-The original database source and redistribution terms remain to be confirmed. Consequently, the historical reference file is not yet distributed in this repository.
+The historical source is the human database bundled with the pinned CellChat 1.6.1 revision. Redistribution terms for the exported CSV are still being confirmed. Generate the file locally using the reconstruction instructions below.
 
 Using a different ligand-receptor database may change the inferred communication scores and rankings.
 
-A compatible reference should be placed in `data/references/lr_pairs_human.csv`, or supplied through the `--lr_csv` argument.
+Use the [verified historical LR reconstruction](../docs/reproducibility_notes.md#historical-ligand-receptor-reference) to generate `data/references/lr_pairs_human.csv`, or pass the verified file through `--lr_csv`.

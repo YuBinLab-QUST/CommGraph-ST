@@ -55,7 +55,7 @@ conda activate geneformer_env
 
 The core workflow uses precomputed embeddings or graph artifacts. The environment above is intended for the core graph-learning and communication-inference entry points once the required inputs have been prepared.
 
-Geneformer is an optional dependency for users who need to generate transcriptomic embeddings from raw expression data. If required, install the matching Geneformer 0.1.0 wheel after creating and activating the environment. The Geneformer-V2-316M checkpoint is also required for embedding extraction. See the [optional Geneformer setup](docs/reproducibility_notes.md#optional-geneformer-embedding-preprocessing).
+Geneformer is an optional dependency for users who need to generate transcriptomic embeddings from raw expression data. If required, install Geneformer 0.1.0 from the pinned upstream source after creating and activating the environment. Embedding extraction with the fixed Geneformer-V2-316M checkpoint requires a CUDA-capable NVIDIA GPU with a compatible driver. See the [optional Geneformer setup](docs/reproducibility_notes.md#optional-geneformer-embedding-preprocessing).
 
 The R comparison methods use separate R environments and are not installed by `environment.yml`. Their recorded versions are listed in [environments/r_versions.tsv](environments/r_versions.tsv).
 
@@ -75,9 +75,15 @@ Seven publicly available spatial transcriptomics datasets were used in the study
 
 The dataset-specific parameters are provided in [configs/dataset_parameters.csv](configs/dataset_parameters.csv). The DLPFC formal configuration uses reference-label diagnostics. Its unsupervised alpha selection is recorded separately in [configs/DLPFC_evaluation.json](configs/DLPFC_evaluation.json).
 
-Selected sample-level input bundles have been prepared for distribution as GitHub Release assets rather than being committed to the Git history. The seven archive names, sample identifiers, source information, and extraction instructions are documented in [data/README.md](data/README.md). Download the archives from the Releases section of this repository after the data release has been published.
+Selected sample-level input bundles have been prepared for distribution as GitHub Release assets rather than being committed to the Git history. The seven archive names, sample identifiers, source information, and extraction instructions are documented in [data/README.md](data/README.md). Download the archives, manifest and checksums from [datasets-v1.0](https://github.com/YuBinLab-QUST/CommGraph-ST/releases/tag/datasets-v1.0).
 
 ## Usage
+
+- [Route A](examples/README.md#route-a-precomputed-inputs) starts with the graph-learning H5AD and its matching quantitative expression H5AD. This route requires access to the historical artifacts or equivalent verified inputs. The raw-data Release contains seven raw bundles.
+- [Route B](examples/README.md#route-b-release-inputs) starts with those bundles and uses pinned Geneformer source and model revisions. Historical CosMx selection files are still pending distribution clearance.
+- Both routes use the [historical LR reconstruction](docs/reproducibility_notes.md#historical-ligand-receptor-reference).
+
+The breast cancer core workflow ran on CPU from precomputed inputs through communication inference. Graph construction matched the historical outputs exactly, while the GNN, clustering and communication results failed numerical acceptance. The historical LR reference was rebuilt byte for byte. Fresh Python installation and the full raw-data workflow remain unverified.
 
 The main workflow follows the order below.
 

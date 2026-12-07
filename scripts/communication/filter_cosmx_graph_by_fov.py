@@ -8,7 +8,7 @@ used in the CosMx NSCLC TMA2 experiment on 2026-11-25.
 Inputs
 ------
 --adata
-    Raw expression AnnData with GNN cluster labels.
+    Corrected 970-feature raw expression AnnData with GNN cluster labels.
 --gnn
     GNN AnnData corresponding to alpha = 0.7.
 --edges_path
@@ -30,7 +30,7 @@ are preserved without weight renormalization.
 Provenance
 ----------
 Adapted from the original inline Python command executed
-on 2026-11-25. Only input/output paths are parameterized.
+on 2026-11-25. The input shape guard targets the formal 970-feature counts.
 """
 
 from pathlib import Path
@@ -77,7 +77,8 @@ assert adata.obs_names.is_unique
 assert gnn.obs_names.is_unique
 assert adata.obs_names.equals(gnn.obs_names)
 
-assert adata.shape == (39092, 1000)
+if adata.shape != (39092, 970):
+    raise ValueError("Use the corrected formal CosMx expression input (39092 cells × 970 features).")
 
 assert np.array_equal(
     adata.obs["gnn_cluster"].astype(str).values,
